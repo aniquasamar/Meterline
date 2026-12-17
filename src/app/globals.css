@@ -1,29 +1,30 @@
-
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root { --paper: #f3f6f5; --card: #fff; --ink: #13261f; --muted: #4d615a; --rule: #c9d5d0; --meter: #0d6353; --alert: #a32020; }
+body { background: var(--paper); color: var(--ink); font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+.top { background: var(--meter); color: #fff; padding: 0.8rem max(1rem, calc((100% - 68rem) / 2)); }
+main { max-width: 70rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.75rem); line-height: 1.1; font-weight: 700; max-width: 22ch; }
+h2 { font-weight: 700; }
+.lede { color: var(--muted); margin: 0.75rem 0 2rem; }
+.layout { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 56rem) { .layout { grid-template-columns: 3fr 2fr; } .statement { position: sticky; top: 1rem; } }
+fieldset { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; margin-bottom: 1rem; }
+legend { font-weight: 700; padding: 0 0.4rem; }
+label { display: grid; gap: 0.3rem; align-content: end; font-size: 0.9rem; }
+.wide { grid-column: 1 / -1; }
+input, select { width: 100%; border: 1px solid #80958d; border-radius: 4px; padding: 0.55rem; background: #fff; font-size: 1rem; }
+:focus-visible { outline: 3px solid #d97f06; outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+button { background: var(--meter); color: #fff; border: 1px solid var(--meter); border-radius: 4px; padding: 0.65rem 1.1rem; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+button.secondary { background: transparent; color: var(--meter); }
+button.link { background: none; border: 0; color: var(--meter); text-decoration: underline; justify-self: start; }
+.error { color: var(--alert); margin-top: 1rem; }
+.statement { background: var(--card); border-top: 6px solid var(--meter); padding: 1.5rem; font-variant-numeric: tabular-nums; }
+.total { font-size: 3rem; font-weight: 700; line-height: 1.2; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; margin: 0.75rem 0; }
+dd { text-align: right; font-weight: 700; }
+.row { display: contents; }
+.line { border-top: 2px dashed var(--rule); padding-top: 1rem; margin-top: 1rem; }
+.note { color: var(--muted); font-size: 0.85rem; margin-top: 0.75rem; }
