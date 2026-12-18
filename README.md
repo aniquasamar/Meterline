@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meterline: LLM Cost Optimizer
 
-## Getting Started
+A free web app for engineers and founders who pay for LLM APIs. Describe each workload and see the monthly bill, what caching and batch pricing would save, and which models cost less.
 
-First, run the development server:
+> **Status: work in progress (Day 2 of 6).**
+
+## Working now
+- Several workload lines, saved across page reloads
+- Monthly cost at list price for each line
+- Caching and batch savings on the current model
+- Up to three lower-priced models per line (price only, quality not yet compared)
+
+## Not built yet
+Plain-English intake, quality-based recommendations, routing, committed discount, savings chart, email capture and report email, rate limiting, shareable reports.
+
+## Quick start
+Needs Node.js 22 and a Supabase project with `providers`, `models` and `model_pricing` tables filled in.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+# create .env.local with the two variables below
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Purpose |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SECRET_KEY` | Server-only secret key. Never prefix it with `NEXT_PUBLIC_` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Checks: `npm run lint`, `npm run typecheck`, `npm test`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy
+Import the repository into Vercel, add the two variables, then deploy.
 
-## Learn More
+**Live URL:** _to be added_
 
-To learn more about Next.js, take a look at the following resources:
+## Screenshots and demo
+_To be added: at least 3 screenshots and the demo video link._
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Decisions
+1. **Cost math is deterministic code, not an LLM.** Results are repeatable and testable, at the price of having to model each pricing rule by hand.
+2. **Batch and caching are not stacked on the same requests.** This can understate savings where a provider allows both, but never counts a saving twice.
+3. **A missing cache price means no discount.** The alternative, hiding the model, silently removed options.
+4. **Time-of-day pricing uses the peak rate.** Estimates may be higher than the real bill, but are not flattering.
+5. **Prices live in the database with a source and verification status.** Updates need no deploy, but the data has to be checked separately from the code.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+[Architecture](ARCHITECTURE.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md)
