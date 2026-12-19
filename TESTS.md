@@ -12,7 +12,7 @@ Run all tests with `npm test`. Run one file with `npx vitest run src/lib/cost-en
 | does not double-count caching and batch | Levers are not stacked, and savings add up |
 | rejects shares above 100% | Input validation |
 
-## `src/lib/extract.test.ts` (7 tests)
+## `src/lib/extract.test.ts` (8 tests)
 | Test | What it covers |
 |---|---|
 | accepts a valid extraction and keeps the inferred markers | Valid LLM output |
@@ -21,9 +21,10 @@ Run all tests with `npm test`. Run one file with `npx vitest run src/lib/cost-en
 | falls back to the manual form on an HTTP error | AI failure fallback |
 | falls back when the request fails or times out | AI failure fallback |
 | returns lines when the model answers correctly | Happy path with a fake API |
+| sends the request to the configured base URL with a bearer key | Provider settings |
 | accepts form strings and rejects negative values | Workload input validation |
 
 ## Still needed
 - No tests for the API routes, rate limiting or the daily cap.
 - No browser tests.
-- The OpenAI request has only been tested with a fake, never the live API.
+- The OpenAI request has only been tested with a fake, never the live Gemini API.

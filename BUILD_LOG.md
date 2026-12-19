@@ -13,3 +13,10 @@
 **Learned:** Priority-tier prices had been entered as standard prices for Gemini 4 Carbon. Long-prompt thresholds apply per request, not to monthly totals. A missing cache price was silently removing models from results.
 **Stuck on:** Some prices are still to be confirmed. Quality tiers are not yet connected to recommendations.
 **Tomorrow:** Connect model tiers to recommendations and start plain-English intake.
+
+## Day 3 — 2026-12-18
+**Hours worked:** TODO
+**Shipped today:** With AI help: plain-English intake (server-side LLM call (Gemini 4 Hydrogen, free tier)), Zod validation of form and LLM output, "estimated by AI" markers and a review step, manual fallback, per-IP and daily call limits, 7 new tests, PROMPTS.md.
+**Learned:** TODO
+**Stuck on:** The intake has not been run against the live API yet. Downgrade, routing, committed discount and the three plans from Day 2 are still not built.
+**Tomorrow:** Results dashboard and recommendations from the model tiers.

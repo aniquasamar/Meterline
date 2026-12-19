@@ -2,16 +2,17 @@
 
 A free web app for engineers and founders who pay for LLM APIs. Describe each workload and see the monthly bill, what caching and batch pricing would save, and which models cost less.
 
-> **Status: work in progress (Day 2 of 6).**
+> **Status: work in progress (Day 3 of 6).**
 
 ## Working now
 - Several workload lines, saved across page reloads
+- Plain-English intake: AI fills the form, marks its guesses, and you review before calculating. If the AI fails or is off, the manual form still works
 - Monthly cost at list price for each line
 - Caching and batch savings on the current model
 - Up to three lower-priced models per line (price only, quality not yet compared)
 
 ## Not built yet
-Plain-English intake, quality-based recommendations, routing, committed discount, savings chart, email capture and report email, rate limiting, shareable reports.
+Quality-based recommendations, routing, committed discount, savings chart, email capture and report email, rate limiting, shareable reports.
 
 ## Quick start
 Needs Node.js 22 and a Supabase project with `providers`, `models` and `model_pricing` tables filled in.
@@ -26,6 +27,12 @@ npm run dev        # http://localhost:3000
 |---|---|
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_SECRET_KEY` | Server-only secret key. Never prefix it with `NEXT_PUBLIC_` |
+| `GEMINI_API_KEY` | Optional. Google AI Studio key. Without it, AI intake is off |
+| `LLM_MODEL` | Optional. Defaults to `gemini-4-hydrogen` |
+| `LLM_BASE_URL` | Optional. Defaults to Google's OpenAI-compatible endpoint |
+| `DAILY_LLM_CALL_CAP` | Optional. Defaults to 2000 intake calls per day |
+
+Also run `llm_usage.sql` once in the Supabase SQL editor.
 
 Checks: `npm run lint`, `npm run typecheck`, `npm test`.
 
@@ -45,4 +52,4 @@ _To be added: at least 3 screenshots and the demo video link._
 5. **Prices live in the database with a source and verification status.** Updates need no deploy, but the data has to be checked separately from the code.
 
 ## Documentation
-[Architecture](ARCHITECTURE.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md)
+[Architecture](ARCHITECTURE.md) · [Prompts](PROMPTS.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md)
