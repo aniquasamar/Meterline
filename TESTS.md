@@ -24,7 +24,20 @@ Run all tests with `npm test`. Run one file with `npx vitest run src/lib/cost-en
 | sends the request to the configured base URL with a bearer key | Provider settings |
 | accepts form strings and rejects negative values | Workload input validation |
 
+## `src/lib/optimizer.test.ts` (9 tests)
+| Test | What it covers |
+|---|---|
+| baseline equals list cost with every lever off | Baseline cost |
+| downgrade saving is baseline minus the chosen model's list cost | Model downgrade |
+| caching saves money on the chosen model | Prompt caching |
+| batch saves money on the share that can wait | Batch pricing |
+| does not double-count: lever savings add up to baseline minus optimised | No double-counting, all three plans |
+| committed capacity is 20% of the spend that remains | Committed discount |
+| never moves a must-stay-frontier workload below Frontier | Quality rule, no routing |
+| never recommends an unrated model and keeps conservative plans free of routing | Eligibility, plan rules |
+| totals add up across lines and report lines with incomplete pricing | Totals, error lines |
+
 ## Still needed
-- No tests for the API routes, rate limiting or the daily cap.
+- No tests for the dashboard, the API routes, rate limiting or the daily cap.
 - No browser tests.
 - The OpenAI request has only been tested with a fake, never the live Gemini API.

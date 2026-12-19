@@ -12,10 +12,10 @@ flowchart LR
 Solid lines exist today. Dotted lines to the intake route are planned.
 
 ## Data flow
-1. The page loads the model list and restores the saved form.
+1. The page loads the price list and restores the saved form.
 2. The visitor submits 1 to 10 workload lines.
-3. The route validates them, loads active prices and runs the engine for every model.
-4. It returns the current model's cost and up to three lower-priced models.
+3. The browser validates them with Zod and runs the optimizer on the price list.
+4. The dashboard shows the three plans, lever toggles, a savings chart and per-workload alternatives.
 
 Planned: a plain-English description goes to an LLM, its JSON output is validated against a schema, and the visitor reviews it before step 2.
 
@@ -25,35 +25,41 @@ Planned: a plain-English description goes to an LLM, its JSON output is validate
 - **Vitest:** fast tests for the pure engine.
 
 ## Calculation sequence
-Per workload line and per model. Token counts are **per request**; costs are **per month**.
+Per workload line, in `src/lib/optimizer.ts`. Token counts are per request; costs are per month. Each step works on the spend left by the step before, so savings add up to exactly baseline minus optimised.
 
-1. **Select rates.** If input tokens per request exceed the model's threshold, use long-prompt rates.
-2. **List cost** = requests × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000.
-3. **Caching saving** on the repeated prefix, using a blended rate of 90% cache read and 10% cache write. Only the non-batch share counts. It is never negative.
-4. **Batch saving** on the share that can wait. That share is priced at batch rates or at cached rates, whichever is cheaper, not both.
-5. **Optimised cost** = list cost − caching saving − batch saving.
+1. **Baseline:** current model at list price (`cost-engine.ts`).
+2. **Downgrade:** among eligible models, pick the one with the lowest cost after caching and batch. Saving = baseline minus that model's list cost. Eligible means: it has a quality tier, the tier meets the task and quality requirement (`MODEL_TIERS.md`), the plan's floor, and its pricing is complete.
+3. **Caching:** on the chosen model only, for the repeated prefix of non-batch traffic.
+4. **Batch:** on the share that can wait, only where batch rates beat cached rates. A request gets one of the two discounts, never both.
+5. **Routing:** a share of requests moves to a cheaper eligible model; only that share leaves the chosen model's spend. Not applied to "Must stay frontier" workloads.
+6. **Committed capacity:** a flat 20% off the spend that remains. This is an assumption for the simulation, not a provider price.
 
-The order matters because caching and batch apply to the same tokens. Splitting the traffic first means each request gets one of the two discounts.
+The order matters because downgrade changes which prices caching and batch use, and routing and the committed discount should only apply to spend that is still left.
 
-### Planned full lever order
-1. **Downgrade:** choose the model, because every later saving depends on its prices.
-2. **Caching:** on the chosen model only.
-3. **Batch:** on the share that can wait.
-4. **Routing:** send easy requests to a small model. Not to be added on top of a full downgrade of the same requests.
-5. **Committed discount:** a flat 20% off list price, applied last to the remaining spend and labelled as an assumption.
+## Plans
+| Plan | Quality floor for alternatives | Routing share | Notes |
+|---|---|---|---|
+| Conservative | At least the current model's tier | 20%, off by default | Limited downgrades |
+| Balanced | At least Balanced, and the task minimum | 30% to a Balanced or better model | |
+| Maximum savings | The task minimum (Economy allowed where the quality setting permits) | 50% | Trade-offs are explained on the page |
+
+Users can switch each of the five levers off. The page compares a customised plan with the plain plan. The optimizer is pure TypeScript and runs in the browser on the public price list from `/api/calculate`, so changes recalculate instantly. It will run on the server too when reports are saved.
 
 ## Optimization assumptions
 | Assumption | Effect if wrong |
 |---|---|
 | 90% of prefix tokens are cache reads, 10% writes | Low-traffic jobs would save less |
-| Minimum cacheable prompt size and cache lifetime are ignored | Short prompts may save nothing in reality |
-| Cache storage fees are ignored | Savings may be overstated |
+| Minimum cacheable prompt size, cache lifetime and storage fees are ignored | Savings may be overstated |
 | A missing cache-write price equals the input rate | Depends on the provider |
 | A missing cache-read or batch price means no discount | Savings may be understated |
 | No batch saving is claimed for long prompts | Savings may be understated |
 | DeepSeek is priced at peak rates | Off-peak traffic costs less |
 | Every batch request finishes within 24 hours | Depends on the provider |
-| Lower-priced models are compared on price only | Quality may be too low for the task |
+| Quality tiers come from one general benchmark | A cheaper model may fail your task. Test before switching |
+| Routing shares (30% and 50%) are assumed, not measured | Your share of easy requests may differ |
+| Routing assumes the cheaper model handles its share at the same token counts | Token counts may differ between models |
+| The 20% committed discount applies to all remaining spend | It is Meterline's assumed offer |
+| Models without a tier (GPT-OSS 20B, Qwen, Mistral Small 4, Ministral 3B) are never recommended | Fewer options shown |
 
 ## LLM cost and latency (planned, no LLM call yet)
 Limit input length, set a request timeout, rate limit per IP, and stop calls at a daily cap under $5. When the cap is hit or the call fails, show the manual form with a message.

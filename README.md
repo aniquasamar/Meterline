@@ -2,17 +2,17 @@
 
 A free web app for engineers and founders who pay for LLM APIs. Describe each workload and see the monthly bill, what caching and batch pricing would save, and which models cost less.
 
-> **Status: work in progress (Day 3 of 6).**
+> **Status: work in progress (Day 4 of 6).**
 
 ## Working now
 - Several workload lines, saved across page reloads
 - Plain-English intake: AI fills the form, marks its guesses, and you review before calculating. If the AI fails or is off, the manual form still works
-- Monthly cost at list price for each line
-- Caching and batch savings on the current model
-- Up to three lower-priced models per line (price only, quality not yet compared)
+- Three plans (Conservative, Balanced, Maximum savings) with switches for each optimization
+- Current and optimised monthly spend, annual savings and a savings-by-lever chart
+- Per-workload breakdown with up to three eligible alternatives and their trade-offs
 
 ## Not built yet
-Quality-based recommendations, routing, committed discount, savings chart, email capture and report email, rate limiting, shareable reports.
+Email capture and report email, rate limiting, shareable reports.
 
 ## Quick start
 Needs Node.js 22 and a Supabase project with `providers`, `models` and `model_pricing` tables filled in.

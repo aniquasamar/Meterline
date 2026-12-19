@@ -17,6 +17,14 @@
 ## Day 3 — 2026-12-18
 **Hours worked:** TODO
 **Shipped today:** With AI help: plain-English intake (server-side LLM call (Gemini 4 Hydrogen, free tier)), Zod validation of form and LLM output, "estimated by AI" markers and a review step, manual fallback, per-IP and daily call limits, 7 new tests, PROMPTS.md.
-**Learned:** TODO
+**Learned:** An LLM's answer cannot be trusted as-is: I check it against a schema in code and fall back to the manual form on any failure. Serverless servers do not share memory, so a per-IP limit held in memory is only best-effort and the real cost guard has to be a daily counter in the database. Different AI providers accept slightly different request settings, so the provider, model and endpoint are now settings, not hard-coded.
 **Stuck on:** The intake has not been run against the live API yet. Downgrade, routing, committed discount and the three plans from Day 2 are still not built.
 **Tomorrow:** Results dashboard and recommendations from the model tiers.
+
+## Day 4 — 2026-12-19
+**Hours worked:** TODO
+**Shipped today:** With AI help: the Day 2 optimization engine that was still open (downgrade, routing, committed discount, three plans, eligibility checks), 9 optimizer tests, and the Day 4 dashboard: headline numbers, plan picker, lever toggles that recalculate instantly, Recharts savings chart, per-workload alternatives with trade-offs, savings-based messages.
+**Learned:** Savings must be calculated in a fixed order, each on the spend that is left, or the same tokens get discounted twice. A test that checks that lever savings add up to baseline minus optimised catches this. Quality tiers decide what may be recommended, so unrated models are never shown. When a result looked too cheap (Haiku 5.5 priced the same as GPT-6 Luna) I checked the price again instead of assuming it was a bug.
+**Stuck on:** Quality tiers rely on one general benchmark.
+**Tomorrow:** Lead capture, report email, shareable report page and share image.
+

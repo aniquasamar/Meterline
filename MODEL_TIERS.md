@@ -1,4 +1,6 @@
-# Model tiers (initial, not yet used by the code)
+# Model tiers (initial)
+
+These tiers are used by `src/lib/tiers.ts`. Update both together.
 
 ## Method
 Tiers come from the Artificial Analysis Intelligence Index v5, a general benchmark.
