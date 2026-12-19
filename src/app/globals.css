@@ -33,3 +33,20 @@ textarea { width: 100%; border: 1px solid #80958d; border-radius: 4px; padding: 
 .intake button { justify-self: start; }
 .tag { background: #fbe8c8; color: #6b3b00; font-size: 0.75rem; padding: 0 0.4rem; border-radius: 3px; margin-left: 0.3rem; }
 .review { background: #fff; border-left: 4px solid #d97f06; padding: 0.75rem 1rem; margin-bottom: 1.5rem; }
+.dash { margin-top: 3rem; display: grid; gap: 1rem; }
+.dash h2 { font-size: 1.4rem; margin-top: 1rem; }
+.plans, .toggles { border: 1px solid var(--rule); background: var(--card); border-radius: 6px; padding: 1rem; display: grid; gap: 0.75rem; }
+.plans { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.plan { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.plan input, .toggles input { width: auto; margin-right: 0.4rem; }
+.toggles { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.heads { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.heads div { background: var(--card); border-top: 6px solid var(--meter); padding: 1rem 1.25rem; display: grid; }
+.heads b { font-size: 2.25rem; font-variant-numeric: tabular-nums; }
+.callout { background: #fff; border-left: 4px solid var(--meter); padding: 0.75rem 1rem; }
+.wl { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; }
+.wl h3 { font-weight: 700; }
+.scroll { overflow-x: auto; margin-top: 0.75rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+caption { text-align: left; color: var(--muted); padding-bottom: 0.4rem; }
+th, td { text-align: left; padding: 0.5rem; border-top: 1px solid var(--rule); vertical-align: top; }

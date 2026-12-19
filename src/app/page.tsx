@@ -2,10 +2,10 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { MAX_INTAKE_CHARS, QUALITY, TASKS } from "@/lib/constants";
+import { CalculateSchema } from "@/lib/workload";
+import type { CatalogModel, LineInput } from "@/lib/optimizer";
+import Dashboard from "./Dashboard";
 
-type Model = { id: string; name: string; provider: string };
-type Priced = Model & { verified: boolean; list: number; optimised: number; cachingSaving: number; batchSaving: number };
-type Result = { current: Priced; cheaper: Priced[]; unpriced: number };
 type Line = { model: string; task: string; quality: string; requests: string; inputTokens: string; outputTokens: string; cachedPct: string; batchPct: string; inferred?: string[] };
 
 const KEY = "meterline-lines";
@@ -17,14 +17,12 @@ const NUMBERS = [
   ["cachedPct", "Repeated prefix (% of input)"],
   ["batchPct", "Can wait 24 hours (% of requests)"],
 ] as const;
-const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 100 ? 2 : 0 });
 
 export default function Home() {
-  const [models, setModels] = useState<Model[]>([]);
+  const [models, setModels] = useState<CatalogModel[]>([]);
   const [lines, setLines] = useState<Line[]>([blank]);
-  const [results, setResults] = useState<Result[] | null>(null);
+  const [analysed, setAnalysed] = useState<LineInput[] | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [restored, setRestored] = useState(false);
   const [text, setText] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
@@ -56,7 +54,7 @@ export default function Home() {
 
   function change(next: Line[]) {
     setLines(next);
-    setResults(null);
+    setAnalysed(null);
   }
   const edit = (i: number, patch: Partial<Line>) =>
     change(lines.map((l, j) => (j === i ? { ...l, ...patch, inferred: (l.inferred ?? []).filter((f) => !(f in patch)) } : l)));
@@ -80,24 +78,18 @@ export default function Home() {
   }
   const tag = (line: Line, f: string) => (line.inferred?.includes(f) ? <span className="tag">estimated by AI</span> : null);
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const r = await fetch("/api/calculate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.message);
-      setResults(d.results);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not calculate costs.");
-    } finally {
-      setBusy(false);
+    const parsed = CalculateSchema.safeParse({ lines });
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      setError(`${typeof issue.path[1] === "number" ? `Workload ${issue.path[1] + 1}: ` : ""}${issue.message}`);
+      return;
     }
+    setError("");
+    setAnalysed(parsed.data.lines.map((l) => ({ model: l.model, task: l.task, quality: l.quality,
+      workload: { requests: l.requests, inputTokens: l.inputTokens, outputTokens: l.outputTokens, cachedShare: l.cachedPct / 100, batchShare: l.batchPct / 100 } })));
   }
-
-  const now = results?.reduce((s, r) => s + r.current.list, 0) ?? 0;
-  const after = results?.reduce((s, r) => s + r.current.optimised, 0) ?? 0;
 
   return (
     <>
@@ -117,7 +109,7 @@ export default function Home() {
           {aiNote && <p role="status" className="error">{aiNote}</p>}
         </form>
         {reviewing && <p role="status" className="review">Review the values below before calculating. Fields marked “estimated by AI” are guesses, so please correct them.</p>}
-        <div className="layout">
+        <div>
           <form onSubmit={submit}>
             {lines.map((line, i) => (
               <fieldset key={i}>
@@ -154,50 +146,15 @@ export default function Home() {
               </fieldset>
             ))}
             <div className="actions">
-              <button disabled={busy}>{busy ? "Calculating" : "Calculate costs"}</button>
+              <button>Calculate costs</button>
               <button type="button" className="secondary" disabled={lines.length >= 10} onClick={() => change([...lines, blank])}>Add workload</button>
               <button type="button" className="link" onClick={() => change([blank])}>Clear form</button>
             </div>
             {error && <p role="alert" className="error">{error}</p>}
           </form>
 
-          <section className="statement" aria-live="polite" aria-label="Cost estimate">
-            {!results ? (
-              <p>Your monthly estimate appears here.</p>
-            ) : (
-              <>
-                <p>Monthly spend at list price</p>
-                <p className="total">{money(now)}</p>
-                <dl>
-                  <dt>With caching and batch, same models</dt><dd>{money(after)}</dd>
-                  <dt>Saving per month</dt><dd>{money(now - after)}</dd>
-                  <dt>Saving per year</dt><dd>{money((now - after) * 12)}</dd>
-                </dl>
-                {results.map((r, i) => (
-                  <div key={i} className="line">
-                    <h2>Workload {i + 1}: {r.current.name}</h2>
-                    <p>{money(r.current.list)} now. Caching saves {money(r.current.cachingSaving)}, batch saves {money(r.current.batchSaving)}.</p>
-                    {r.cheaper.length > 0 ? (
-                      <>
-                        <p>Lower-priced models (quality not yet compared):</p>
-                        <dl>
-                          {r.cheaper.map((m) => (
-                            <div className="row" key={m.id}>
-                              <dt>{m.name}{!m.verified && " (price unverified)"}</dt><dd>{money(m.optimised)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </>
-                    ) : <p>No model in our list is cheaper for this workload.</p>}
-                    {!r.current.verified && <p className="note">The price of your current model is not verified yet.</p>}
-                    {r.unpriced > 0 && <p className="note">{r.unpriced} models left out because their pricing is incomplete.</p>}
-                  </div>
-                ))}
-                <p className="note">Estimates assume 90% of the repeated prefix is read from cache and 10% written. Peak rates are used where price varies by time of day.</p>
-              </>
-            )}
-          </section>
         </div>
+        {analysed && <Dashboard lines={analysed} catalog={models} />}
       </main>
     </>
   );
