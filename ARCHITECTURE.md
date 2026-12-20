@@ -64,5 +64,26 @@ Users can switch each of the five levers off. The page compares a customised pla
 ## LLM cost and latency (planned, no LLM call yet)
 Limit input length, set a request timeout, rate limit per IP, and stop calls at a daily cap under $5. When the cap is hit or the call fails, show the manual form with a message.
 
+## Reports, leads and sharing
+1. After results, the browser sends the inputs, plan and switches to `POST /api/reports`. The server **recomputes** the numbers, stores a public snapshot and returns a 10-character random id.
+2. `/r/<id>` renders that snapshot. `/r/<id>/og` draws the 1200x630 share image, and `/api/reports/<id>/csv` returns the spreadsheet.
+3. A visitor who enters an email calls `POST /api/leads`, which stores the lead against the report and emails the link through Resend.
+
+## Security and privacy decisions
+| Decision | Why |
+|---|---|
+| Public pages read only the `reports.snapshot` column. Leads are in a separate table and never joined | Email and company cannot leak through a public route |
+| The snapshot holds model names, volumes and savings, not prices or contact details (tested) | Keeps public pages free of private data |
+| Report ids are random and unguessable | Reports are public by link only |
+| Tables have row-level security on and no policies | Only the server's secret key can read or write them |
+| Rate limits are stored in Supabase as hashed IPs (reports 20 an hour, leads 5 an hour) | Holds across serverless instances without storing raw IPs |
+| Limits on request size (20 KB reports, 5 KB leads), field lengths and a hidden honeypot field | Cheap protection against bots |
+| One lead per email per report (database unique constraint) | Stops duplicate submissions |
+| The AI intake keeps a daily call cap in the database (see above) | Cost stays under $5 a day |
+| CSV cells starting with `=`, `+`, `-` or `@` are prefixed with `'` | Stops spreadsheet formula injection |
+| All secrets are server-only environment variables | Nothing sensitive reaches the browser |
+
+When a limit is hit, the visitor gets a short message and nothing is saved. If the database cannot be read, limits fail closed.
+
 ## At 10,000 reports a day
 Cache the price list in the server instead of querying it on every request, store reports and serve public ones from a CDN, rate limit with a shared store, and queue email sending.

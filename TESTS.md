@@ -37,6 +37,18 @@ Run all tests with `npm test`. Run one file with `npx vitest run src/lib/cost-en
 | never recommends an unrated model and keeps conservative plans free of routing | Eligibility, plan rules |
 | totals add up across lines and report lines with incomplete pricing | Totals, error lines |
 
+## `src/lib/report.test.ts` (5 tests)
+| Test | What it covers |
+|---|---|
+| keeps names and savings but no prices or contact fields | Public report privacy |
+| quotes commas and neutralises formula-like cells | CSV safety |
+| has a header, a row per workload and a total row | CSV structure |
+| accepts a valid lead and lowercases the email | Lead validation |
+| rejects bad emails, odd report ids and a filled honeypot | Lead validation, abuse protection |
+
+## Checked by hand
+The public report page, share image, CSV download and error responses were run against a mock database. Lead saving, the Resend email and database rate limits were not run against real services.
+
 ## Still needed
 - No tests for the dashboard, the API routes, rate limiting or the daily cap.
 - No browser tests.
