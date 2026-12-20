@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import ShareBox from "./ShareBox";
 import { optimizeAll, PLANS, type CatalogModel, type LineInput, type PlanId, type Toggles } from "@/lib/optimizer";
 
 const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 });
@@ -62,6 +63,8 @@ export default function Dashboard({ lines, catalog }: { lines: LineInput[]; cata
           </BarChart>
         </ResponsiveContainer>
       </div>
+
+      <ShareBox lines={lines} plan={plan} toggles={toggles} monthlySaving={r.monthlySaving} />
 
       <h2>Workloads</h2>
       {r.results.map((l, i) =>

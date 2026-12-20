@@ -50,3 +50,8 @@ textarea { width: 100%; border: 1px solid #80958d; border-radius: 4px; padding: 
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 caption { text-align: left; color: var(--muted); padding-bottom: 0.4rem; }
 th, td { text-align: left; padding: 0.5rem; border-top: 1px solid var(--rule); vertical-align: top; }
+.share { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; display: grid; gap: 1rem; }
+.leadform { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.leadform .check, .leadform button, .leadform .note { grid-column: 1 / -1; }
+.check { display: flex; gap: 0.5rem; align-items: center; } .check input { width: auto; }
+.hp { position: absolute; left: -9999px; }
