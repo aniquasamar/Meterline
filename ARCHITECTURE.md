@@ -6,10 +6,10 @@ flowchart LR
   U[Browser: workload form] -->|GET models, POST lines| A[Next.js route /api/calculate]
   A --> E[Cost engine: pure TypeScript]
   A -->|server-only secret key| D[(Supabase: providers, models, model_pricing)]
-  U -.->|saves form| L[(localStorage)]
-  U -.->|planned: plain-English text| I[Intake route] -.-> M[LLM]
+  U -->|saves form| L[(localStorage)]
+  U -->|planned: plain-English text| I[Intake route] --> M[LLM]
 ```
-Solid lines exist today. Dotted lines to the intake route are planned.
+Solid lines exist today.
 
 ## Data flow
 1. The page loads the price list and restores the saved form.

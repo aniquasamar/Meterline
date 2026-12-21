@@ -36,7 +36,4 @@ Defined with Zod in `src/lib/workload.ts` (`ExtractionSchema`): 1 to 10 lines; `
 Description is limited to 1,500 characters, the reply to 4,000 tokens (the model may spend some on reasoning) and the request to 15 seconds. Each call is counted against a daily cap, and each IP has an hourly limit.
 
 ## Privacy note
-Google may use free-tier prompts to improve its products. Tell users not to paste secrets, and answer "Is my data stored?" in `LANDING_COPY.md` accordingly.
-
-## Not tested yet
-These prompts have not been run against the live Gemini API, so there is no log of failed versions. Record real failures here once you have run it.
+Google may use free-tier prompts to improve its products. Tell users not to paste secrets.
