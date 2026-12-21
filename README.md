@@ -2,7 +2,7 @@
 
 A free web app for engineers and founders who pay for LLM APIs. Describe each workload and see the monthly bill, what caching and batch pricing would save, and which models cost less.
 
-> **Status: work in progress (Day 5 of 6).**
+> **Status: MVP complete and deployed.**
 
 ## Working now
 - Several workload lines, saved across page reloads
@@ -13,17 +13,16 @@ A free web app for engineers and founders who pay for LLM APIs. Describe each wo
 - Per-workload breakdown with up to three eligible alternatives and their trade-offs
 
 ## Not built yet
-Deployment, Lighthouse checks, and the remaining documents.
+All six MVP features are built. The bonus features (live spot-check, usage import, price-change alerts, embeddable widget) are not.
 
 ## Quick start
 Needs Node.js 22 and a Supabase project with `providers`, `models` and `model_pricing` tables filled in.
 
 ```bash
 npm install
-# create .env.local with the two variables below
 npm run dev        # http://localhost:3000
 ```
-
+# create .env.local with the variables below
 | Variable | Purpose |
 |---|---|
 | `SUPABASE_URL` | Supabase project URL |
@@ -31,7 +30,7 @@ npm run dev        # http://localhost:3000
 | `GEMINI_API_KEY` | Optional. Google AI Studio key. Without it, AI intake is off |
 | `LLM_MODEL` | Optional. Defaults to `gemini-4-hydrogen` |
 | `RESEND_API_KEY` | Optional. Sends the report email. Without it, leads are saved but no email goes out |
-| `RESEND_FROM` | Optional. Sender address. Defaults to Resend's test sender, which can only email your own account until you verify a domain |
+| `RESEND_FROM` | Optional. Sender address. Defaults to Resend's test sender, which can only email the account owner until a domain is verified |
 | `APP_URL` | Your public URL, used in links and share images |
 | `RATE_LIMIT_SALT` | Optional. Any random string, used when hashing IPs |
 | `LLM_BASE_URL` | Optional. Defaults to Google's OpenAI-compatible endpoint |
@@ -44,10 +43,25 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`.
 ## Deploy
 Import the repository into Vercel, add the two variables, then deploy.
 
-**Live URL:** _to be added_
+**Live URL:** https://meterline-orpin.vercel.app/
+
+## Lighthouse (mobile)
+Run on the deployed URL on 2026-12-21, three runs:
+
+| Run | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| 1 | 91 | 100 | 100 | 100 |
+| 2 | 93 | 100 | 100 | 100 |
+| 3 | 94 | 100 | 100 | 100 |
+
+Targets were Performance 85, Accessibility 90 and Best Practices 90.
 
 ## Screenshots and demo
 _To be added: at least 3 screenshots and the demo video link._
+
+## Known limits
+- **Report emails only reach the project owner.** No sending domain is verified in Resend, so its test sender can only deliver to the account owner. For every other visitor the lead is still saved, and the report link is shown on the page instead. Setting `RESEND_FROM` to an address on a verified domain removes this limit.
+- AI intake has not been tested against many inputs, and the model quality tiers come from one general benchmark.
 
 ## Decisions
 1. **Cost math is deterministic code, not an LLM.** Results are repeatable and testable, at the price of having to model each pricing rule by hand.
@@ -57,4 +71,4 @@ _To be added: at least 3 screenshots and the demo video link._
 5. **Prices live in the database with a source and verification status.** Updates need no deploy, but the data has to be checked separately from the code.
 
 ## Documentation
-[Architecture](ARCHITECTURE.md) · [Prompts](PROMPTS.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md)
+[Architecture](ARCHITECTURE.md) · [Prompts](PROMPTS.md) · [Pricing sources](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Tests](TESTS.md) · [Build log](BUILD_LOG.md) · [Retro](RETRO.md) · [GTM](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Landing copy](LANDING_COPY.md) · [Metrics](METRICS.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md)

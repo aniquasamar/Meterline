@@ -34,3 +34,11 @@
 **Learned:** A safety check that fails closed must also report why it failed. My rate limiter turned every database error into "too many reports", which hid the real problem. A HEAD request returns errors with no message, so the real error only showed after I switched to a normal read. Tables made in the Supabase SQL editor may need explicit grants for the server key before the API can use them. `create table if not exists` silently does nothing when an older table with the same name exists, so my new `leads` table was never created.
 **Stuck on:** Copy link and the lead email failed during testing. The causes were missing grants on the new tables, then an old Day 1 `leads` table with different columns and a link from `analyses` that blocked dropping it. I fixed it by dropping the old table with CASCADE, which removed only that link. Next's cache setting also needed the report page wrapped in a loading boundary.
 **Tomorrow:** Deploy, run Lighthouse, write the remaining documents.
+
+
+## Day 6 — 2026-12-21
+**Hours worked:** 2 Hours
+**Shipped today:** With AI help: drafted GTM, unit economics, landing copy, metrics and retro documents. Deployed to Vercel, checked Lighthouse scores, added screenshots.
+**Learned:** Nothing majorly new today, the deployment, Lighthouse checks, and documentation workflow followed a repeatable process I have already done before, which helped me move quickly with AI assistance.
+**Stuck on:** Nothing, everything went smoothly without blockers.
+**Tomorrow:** Submit the form.
