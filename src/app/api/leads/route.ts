@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     if (insertError && insertError.code !== "23505") throw insertError;
     const url = `${process.env.APP_URL ?? new URL(request.url).origin}/r/${d.publicId}`;
     const emailed = await sendReportEmail(d.email, url, Number(report.monthly_saving));
-    return NextResponse.json({ saved: true, emailed, message: emailed ? "Saved. We emailed you the report link." : "Saved. We could not send the email, but your report link still works." });
+    return NextResponse.json({ saved: true, emailed, url, message: emailed ? "Saved. We emailed you the report link." : "Saved. We could not send the email, but your report link still works." });
   } catch (e) {
     console.error(e);
     return respond("Could not save your details. Try again shortly.", 500);

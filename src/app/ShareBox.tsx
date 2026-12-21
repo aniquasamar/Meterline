@@ -9,6 +9,7 @@ export default function ShareBox({ lines, plan, toggles, monthlySaving }: { line
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [fallbackUrl, setFallbackUrl] = useState("");
   const [f, setF] = useState({ email: "", company: "", role: "", spend: "", wantsCall: false, wantsAlerts: false, website: "" });
   const low = monthlySaving < 50;
   const high = monthlySaving > 1000;
@@ -37,7 +38,7 @@ export default function ShareBox({ lines, plan, toggles, monthlySaving }: { line
   // The link and CSV change whenever the plan changes, so the saved report is dropped when settings change.
   const key = JSON.stringify([plan, toggles, lines]);
   const [seen, setSeen] = useState(key);
-  if (seen !== key) { setSeen(key); setId(""); setDone(false); setNote(""); }
+  if (seen !== key) { setSeen(key); setId(""); setDone(false); setNote(""); setFallbackUrl(""); }
 
   const copy = () => run(async (pid) => { await navigator.clipboard.writeText(`${location.origin}/r/${pid}`); setNote("Link copied. Anyone with it sees models, volumes and savings, never your email."); });
   const csv = () => run(async (pid) => { window.open(`/api/reports/${pid}/csv`, "_self"); });
@@ -48,6 +49,7 @@ export default function ShareBox({ lines, plan, toggles, monthlySaving }: { line
     if (!r.ok) throw new Error(d.message);
     setDone(true);
     setNote(d.message);
+    setFallbackUrl(d.emailed ? "" : d.url);
   }); };
 
   return (
@@ -73,6 +75,7 @@ export default function ShareBox({ lines, plan, toggles, monthlySaving }: { line
         </form>
       )}
       {note && <p role="status">{note}</p>}
+      {fallbackUrl && <p>Open your report here: <a href={fallbackUrl}>{fallbackUrl}</a></p>}
     </section>
   );
 }
