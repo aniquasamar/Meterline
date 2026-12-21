@@ -56,8 +56,16 @@ Run on the deployed URL on 2026-12-21, three runs:
 
 Targets were Performance 85, Accessibility 90 and Best Practices 90.
 
-## Screenshots and demo
-_To be added: at least 3 screenshots and the demo video link._
+## Screenshots
+
+**Describe a workload in plain English or fill in the form**
+![Workload form with the plain-English box](screenshots/01-workload-form.png)
+
+**Pick a plan, switch optimizations on and off, and see the savings**
+![Results dashboard with plans, switches and headline numbers](screenshots/02-results-dashboard.png)
+
+**See where the savings come from, then save or share the report**
+![Savings chart and the save and share box](screenshots/03-savings-chart-and-share.png)
 
 ## Known limits
 - **Report emails only reach the project owner.** No sending domain is verified in Resend, so its test sender can only deliver to the account owner. For every other visitor the lead is still saved, and the report link is shown on the page instead. Setting `RESEND_FROM` to an address on a verified domain removes this limit.
